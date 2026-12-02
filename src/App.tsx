@@ -62,58 +62,100 @@ export default function App() {
 
   const isActive = state === 'running' || state === 'paused';
 
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    const cur = root.getAttribute('data-theme') ||
+      (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch {}
+  };
+
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="app-logo">
-          <span className="logo-dot" />
-          <h1 className="app-title">Pomodoro</h1>
+      <header className="site-head">
+        <div className="wrap">
+          <div className="brand">
+            <span className="mark" aria-hidden="true">DSB</span>
+            <span>Pomodoro</span>
+          </div>
+          <div className="head-right">
+            <nav className="tabs" aria-label="Views">
+              <button
+                className={`tab ${activeTab === 'timer' ? 'on' : ''}`}
+                aria-current={activeTab === 'timer' ? 'page' : undefined}
+                onClick={() => setActiveTab('timer')}
+              >
+                Timer
+              </button>
+              <button
+                className={`tab ${activeTab === 'stats' ? 'on' : ''}`}
+                aria-current={activeTab === 'stats' ? 'page' : undefined}
+                onClick={() => setActiveTab('stats')}
+              >
+                Stats{stats.today > 0 && <span className="count num">{stats.today}</span>}
+              </button>
+            </nav>
+            <button className="theme-btn" type="button" aria-label="Switch colour theme" onClick={toggleTheme}>
+              <svg className="i-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" aria-hidden="true">
+                <path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1Z" />
+              </svg>
+              <svg className="i-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+                <circle cx="8" cy="8" r="3.1" />
+                <path d="M8 1v1.6M8 13.4V15M15 8h-1.6M2.6 8H1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1M12.9 12.9l-1.1-1.1M4.2 4.2 3.1 3.1" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <nav className="app-nav">
-          <button
-            className={`nav-btn ${activeTab === 'timer' ? 'nav-active' : ''}`}
-            onClick={() => setActiveTab('timer')}
-          >
-            Timer
-          </button>
-          <button
-            className={`nav-btn ${activeTab === 'stats' ? 'nav-active' : ''}`}
-            onClick={() => setActiveTab('stats')}
-          >
-            Stats {stats.today > 0 && <span className="nav-badge">{stats.today}</span>}
-          </button>
-        </nav>
       </header>
 
-      <main className="app-main">
+      <main className="app-main wrap">
         {activeTab === 'timer' && (
           <div className="timer-page">
-            <SessionConfig
-              duration={duration}
-              reason={reason}
-              disabled={isActive}
-              onDurationChange={v => { setDuration(v); }}
-              onReasonChange={setReason}
-            />
+            <div className="timer-side">
+              <section>
+                <div className="sec-head">
+                  <span className="idx">01</span>
+                  <h2>Session</h2>
+                  <span className="aside num">{duration} min</span>
+                </div>
+                <SessionConfig
+                  duration={duration}
+                  reason={reason}
+                  disabled={isActive}
+                  onDurationChange={v => { setDuration(v); }}
+                  onReasonChange={setReason}
+                />
+              </section>
 
-            <Timer
-              timeLeft={timeLeft}
-              state={state}
-              progress={progress}
-              onStart={start}
-              onPause={pause}
-              onReset={reset}
-            />
+              <section>
+                <div className="sec-head">
+                  <span className="idx">02</span>
+                  <h2>Sound</h2>
+                  <span className="aside">Optional</span>
+                </div>
+                <SoundPanel
+                  selected={audio.selectedSound}
+                  isPlaying={audio.isPlaying}
+                  volume={audio.volume}
+                  onSelect={audio.setSelectedSound}
+                  onTogglePlay={audio.togglePlay}
+                  onStop={audio.stop}
+                  onVolumeChange={audio.setVolume}
+                />
+              </section>
+            </div>
 
-            <SoundPanel
-              selected={audio.selectedSound}
-              isPlaying={audio.isPlaying}
-              volume={audio.volume}
-              onSelect={audio.setSelectedSound}
-              onTogglePlay={audio.togglePlay}
-              onStop={audio.stop}
-              onVolumeChange={audio.setVolume}
-            />
+            <div className="timer-main">
+              <Timer
+                timeLeft={timeLeft}
+                state={state}
+                progress={progress}
+                onStart={start}
+                onPause={pause}
+                onReset={reset}
+              />
+            </div>
           </div>
         )}
 
@@ -128,8 +170,9 @@ export default function App() {
         )}
       </main>
 
-      <footer className="app-footer">
-        <span>Stay focused. One Pomodoro at a time.</span>
+      <footer className="wrap foot">
+        <span className="legend">Pomodoro</span>
+        <span className="legend">Sessions are kept in this browser only</span>
       </footer>
     </div>
   );

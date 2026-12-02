@@ -2,52 +2,39 @@ import React from 'react';
 
 interface Props {
   progress: number; // 0 to 1
-  size?: number;
   strokeWidth?: number;
-  color?: string;
+  color?: string; // any CSS colour, normally a brand token like var(--accent)
   children?: React.ReactNode;
 }
 
+const SIZE = 300;
+
 export const ProgressRing: React.FC<Props> = ({
   progress,
-  size = 260,
-  strokeWidth = 6,
-  color = '#e85d50',
+  strokeWidth = 4,
+  color = 'var(--ink)',
   children,
 }) => {
-  const radius = (size - strokeWidth) / 2;
+  const radius = (SIZE - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - progress);
 
   return (
-    <div style={{ position: 'relative', width: size, height: size, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <svg
-        width={size}
-        height={size}
-        style={{ position: 'absolute', top: 0, left: 0, transform: 'rotate(-90deg)' }}
-      >
+    <div className="ring-wrap">
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} aria-hidden="true">
+        <circle className="ring-track" cx={SIZE / 2} cy={SIZE / 2} r={radius} strokeWidth={1} />
         <circle
-          cx={size / 2}
-          cy={size / 2}
+          className="ring-arc"
+          cx={SIZE / 2}
+          cy={SIZE / 2}
           r={radius}
-          fill="none"
-          stroke="rgba(255,255,255,0.06)"
-          strokeWidth={strokeWidth}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={color}
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
-          strokeLinecap="round"
-          style={{ transition: 'stroke-dashoffset 0.5s ease' }}
+          style={{ stroke: color }}
         />
       </svg>
-      <div style={{ position: 'relative', zIndex: 1 }}>{children}</div>
+      <div className="ring-body">{children}</div>
     </div>
   );
 };

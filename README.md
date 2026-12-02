@@ -1,6 +1,6 @@
 # Pomodoro
 
-A minimal, dark-themed Pomodoro timer built for focused work sessions. Designed for students and teachers — pick a duration, name your task, start the timer, and let the background sound keep you in flow. Session history is stored locally so your stats are always there when you return.
+A Pomodoro timer, light and dark following the system, built for focused work sessions. Designed for students and teachers — pick a duration, name your task, start the timer, and let the background sound keep you in flow. Session history is stored locally so your stats are always there when you return.
 
 Live at [pomodoro.dhirajbalakrishnan.dev](https://pomodoro.dhirajbalakrishnan.dev)
 

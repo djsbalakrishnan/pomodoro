@@ -15,41 +15,43 @@ export const SessionConfig: React.FC<Props> = ({
 }) => {
   return (
     <div className="session-config">
-      <div className="config-row">
-        <label className="config-label">Duration</label>
-        <div className="duration-pills">
+      <div className="spec-row">
+        <span className="config-label" id="dur-label">Duration, minutes</span>
+        <div className="chips" role="group" aria-labelledby="dur-label">
           {DURATIONS.map(d => (
             <button
               key={d}
-              className={`pill ${duration === d ? 'pill-active' : ''}`}
+              className={`chip ${duration === d ? 'on' : ''}`}
+              aria-pressed={duration === d}
               onClick={() => onDurationChange(d)}
               disabled={disabled}
             >
-              {d}m
+              {d}
             </button>
           ))}
           <input
             type="number"
-            className="duration-custom"
+            className="field mini"
             value={duration}
             min={1}
             max={120}
             disabled={disabled}
+            aria-label="Custom duration in minutes"
             onChange={e => {
               const v = parseInt(e.target.value, 10);
               if (v > 0 && v <= 120) onDurationChange(v);
             }}
-            title="Custom duration"
           />
         </div>
       </div>
 
-      <div className="config-row">
-        <label className="config-label">Task</label>
+      <div className="spec-row">
+        <label className="config-label" htmlFor="task">Task, optional</label>
         <input
+          id="task"
           type="text"
-          className="task-input"
-          placeholder="What are you working on? (optional)"
+          className="field"
+          placeholder="What is this session for"
           value={reason}
           disabled={disabled}
           onChange={e => onReasonChange(e.target.value)}

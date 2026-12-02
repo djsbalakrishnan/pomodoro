@@ -17,22 +17,20 @@ function formatTime(seconds: number): string {
   return `${m}:${s}`;
 }
 
+const LABELS: Record<string, string> = { idle: 'Ready', running: 'Focus', paused: 'Paused', completed: 'Complete' };
+
 export const Timer: React.FC<Props> = ({ timeLeft, state, progress, onStart, onPause, onReset }) => {
-  const ringColor = state === 'completed' ? '#4caf50' : state === 'running' ? '#e85d50' : '#7c7c8a';
+  const ringColor =
+    state === 'completed' ? 'var(--ok)' : state === 'running' ? 'var(--accent)' : 'var(--ink-3)';
+  const labelClass =
+    state === 'completed' ? 'done' : state === 'running' ? 'live' : '';
 
   return (
     <div className="timer-container">
-      <ProgressRing progress={progress} size={260} strokeWidth={5} color={ringColor}>
-        <div className="timer-display">
-          <span className={`timer-time ${state === 'running' ? 'timer-running' : ''}`}>
-            {formatTime(timeLeft)}
-          </span>
-          {state === 'completed' && <span className="timer-done-label">Complete!</span>}
-          {state !== 'completed' && (
-            <span className="timer-state-label">
-              {state === 'idle' ? 'Ready' : state === 'running' ? 'Focus' : 'Paused'}
-            </span>
-          )}
+      <ProgressRing progress={progress} color={ringColor}>
+        <div className="timer-display" role="timer" aria-live="off">
+          <span className="timer-time">{formatTime(timeLeft)}</span>
+          <span className={`timer-state-label ${labelClass}`}>{LABELS[state] ?? state}</span>
         </div>
       </ProgressRing>
 
@@ -41,19 +39,19 @@ export const Timer: React.FC<Props> = ({ timeLeft, state, progress, onStart, onP
           <button className="btn btn-primary" onClick={onStart}>Start</button>
         )}
         {state === 'running' && (
-          <button className="btn btn-secondary" onClick={onPause}>Pause</button>
+          <>
+            <button className="btn" onClick={onPause}>Pause</button>
+            <button className="btn" onClick={onReset}>Reset</button>
+          </>
         )}
         {state === 'paused' && (
           <>
             <button className="btn btn-primary" onClick={onStart}>Resume</button>
-            <button className="btn btn-ghost" onClick={onReset}>Reset</button>
+            <button className="btn" onClick={onReset}>Reset</button>
           </>
         )}
         {state === 'completed' && (
-          <button className="btn btn-primary" onClick={onReset}>New Session</button>
-        )}
-        {(state === 'running') && (
-          <button className="btn btn-ghost" onClick={onReset}>Reset</button>
+          <button className="btn btn-primary" onClick={onReset}>New session</button>
         )}
       </div>
     </div>

@@ -17,40 +17,46 @@ export const SoundPanel: React.FC<Props> = ({
 }) => {
   return (
     <div className="sound-panel">
-      <div className="panel-title">Background Sound</div>
-      <div className="sound-options">
-        {SOUND_OPTIONS.map(s => (
-          <button
-            key={s.id}
-            className={`pill ${selected === s.id ? 'pill-active' : ''}`}
-            onClick={() => onSelect(s.id)}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
-
-      {selected !== 'none' && (
-        <div className="sound-controls">
-          <button className="btn btn-sm btn-secondary" onClick={onTogglePlay}>
-            {isPlaying ? 'Pause' : 'Play'}
-          </button>
-          <button className="btn btn-sm btn-ghost" onClick={onStop}>Stop</button>
-          <div className="volume-row">
-            <span className="volume-icon">🔈</span>
-            <input
-              type="range"
-              className="volume-slider"
-              min={0}
-              max={1}
-              step={0.01}
-              value={volume}
-              onChange={e => onVolumeChange(parseFloat(e.target.value))}
-            />
-            <span className="volume-icon">🔊</span>
-          </div>
+      <div className="spec-row">
+        <span className="config-label" id="snd-label">Background sound</span>
+        <div className="chips" role="group" aria-labelledby="snd-label">
+          {SOUND_OPTIONS.map(s => (
+            <button
+              key={s.id}
+              className={`chip ${selected === s.id ? 'on' : ''}`}
+              aria-pressed={selected === s.id}
+              onClick={() => onSelect(s.id)}
+            >
+              {s.label}
+            </button>
+          ))}
         </div>
-      )}
+
+        {selected !== 'none' && (
+          <div className="sound-controls">
+            <button className="btn btn-sm" onClick={onTogglePlay}>
+              {isPlaying ? 'Pause' : 'Play'}
+            </button>
+            <button className="btn btn-sm" onClick={onStop}>Stop</button>
+            <div className="volume-row">
+              <label className="config-label" htmlFor="vol">Vol</label>
+              <input
+                id="vol"
+                type="range"
+                className="volume-slider"
+                min={0}
+                max={1}
+                step={0.01}
+                value={volume}
+                onChange={e => onVolumeChange(parseFloat(e.target.value))}
+              />
+              <span className="num" style={{ fontSize: 12, minWidth: 34, textAlign: 'right' }}>
+                {Math.round(volume * 100)}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
